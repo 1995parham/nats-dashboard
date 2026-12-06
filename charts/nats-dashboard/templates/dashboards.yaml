@@ -1,0 +1,38 @@
+{{- /*
+One GrafanaDashboard for each enabled dashboard. The JSON in dashboards/ is the dashboard as Grafana
+exports it; the uid, the title and the selected datasource come from the values, so an installation
+can keep the uids its links already use.
+*/ -}}
+{{- range $name, $d := .Values.dashboards }}
+{{- if $d.enabled }}
+{{- $json := $.Files.Get (printf "dashboards/%s.json" $name) | mustFromJson }}
+{{- $_ := set $json "uid" $d.uid }}
+{{- $_ := set $json "title" $d.title }}
+{{- if $.Values.datasource }}
+{{- range $v := $json.templating.list }}
+{{- if eq $v.name "datasource" }}
+{{- $_ := set $v "current" (dict "value" $.Values.datasource) }}
+{{- end }}
+{{- end }}
+{{- end }}
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: {{ $d.uid }}
+  labels:
+    app.kubernetes.io/name: {{ $.Chart.Name }}
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+    app.kubernetes.io/managed-by: {{ $.Release.Service }}
+    helm.sh/chart: {{ printf "%s-%s" $.Chart.Name $.Chart.Version }}
+spec:
+  instanceSelector:
+    {{- toYaml $.Values.instanceSelector | nindent 4 }}
+  allowCrossNamespaceImport: {{ $.Values.allowCrossNamespaceImport }}
+  {{- with $.Values.folderUID }}
+  folderUID: {{ . | quote }}
+  {{- end }}
+  resyncPeriod: {{ $.Values.resyncPeriod }}
+  json: {{ toJson $json | quote }}
+{{- end }}
+{{- end }}

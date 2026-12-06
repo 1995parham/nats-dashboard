@@ -1,0 +1,28 @@
+# The Grafana Operator instance that takes the dashboards: the labels of its Grafana resource.
+instanceSelector:
+  matchLabels:
+    dashboards: grafana
+
+# Let a Grafana instance in another namespace take the dashboards.
+allowCrossNamespaceImport: true
+
+# The Grafana folder, by its uid. Empty puts the dashboards in the operator's default folder.
+folderUID: ""
+
+# How often the operator checks the dashboards against Grafana and writes them again.
+resyncPeriod: 10m
+
+# The uid of the Prometheus datasource the dashboards select first. Empty leaves the choice to Grafana's default.
+datasource: ""
+
+dashboards:
+  # NATS servers: traffic, clients, routes, JetStream, Raft, streams, consumers and pods.
+  nats:
+    enabled: true
+    uid: nats-cluster
+    title: NATS
+  # NACK, the JetStream controller, and the streams it manages.
+  nack:
+    enabled: true
+    uid: nats-nack
+    title: NACK

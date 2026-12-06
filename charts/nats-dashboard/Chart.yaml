@@ -1,0 +1,17 @@
+apiVersion: v2
+name: nats-dashboard
+description: Grafana dashboards for NATS clusters and NACK on Kubernetes, as Grafana Operator GrafanaDashboard resources
+type: application
+version: 0.1.0
+keywords:
+  - nats
+  - jetstream
+  - nack
+  - grafana
+  - dashboard
+home: https://github.com/1995parham/nats-dashboard
+sources:
+  - https://github.com/1995parham/nats-dashboard
+maintainers:
+  - name: Parham Alvani
+    url: https://github.com/1995parham

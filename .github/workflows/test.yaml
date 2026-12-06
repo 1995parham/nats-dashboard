@@ -1,0 +1,42 @@
+---
+name: test
+
+on:
+  push: {}
+  pull_request: {}
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: set up helm
+        uses: azure/setup-helm@v5
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: set up chart-testing
+        uses: helm/chart-testing-action@v2.9.0
+
+      - name: run chart-testing (lint)
+        run: ct lint --config ct.yaml --all
+
+      # The dashboards must stay importable as they are: valid JSON, a null id and no
+      # "export for sharing externally" inputs.
+      - name: check the dashboards
+        run: |
+          for f in charts/nats-dashboard/dashboards/*.json; do
+            jq -e '(.id == null) and (has("__inputs") | not) and (.uid | length > 0 and length <= 40)' "$f" >/dev/null \
+              || { echo "$f: invalid"; exit 1; }
+          done
+
+      - name: render the chart
+        run: |
+          helm template x charts/nats-dashboard | grep -c '^kind: GrafanaDashboard' | grep -qx 2
+          helm template x charts/nats-dashboard --set folderUID=nats --set datasource=prometheus >/dev/null
